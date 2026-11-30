@@ -1,0 +1,270 @@
+.biodiversity-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 21px;
+}
+
+.biodiversity-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.biodiversity-filters button,
+.biodiversity-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--nature-border);
+  border-radius: 999px;
+  background: var(--nature-panel-muted);
+  color: var(--nature-green);
+  font-size: 0.92rem;
+  font-weight: 640;
+}
+
+.biodiversity-filters button:hover,
+.biodiversity-reset:hover {
+  background: #e6f0e2;
+}
+
+.biodiversity-filters button[aria-pressed="true"] {
+  background: var(--nature-green);
+  border-color: var(--nature-green);
+  color: #fff;
+}
+
+.biodiversity-search {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 16rem;
+  max-width: 23rem;
+}
+
+.biodiversity-search label {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--nature-muted);
+}
+
+.biodiversity-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.biodiversity-search-box svg {
+  position: absolute;
+  left: 0.8rem;
+  color: var(--nature-green);
+  pointer-events: none;
+}
+
+.biodiversity-search-box input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem 0.5rem 2.35rem;
+  border: 1px solid var(--nature-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--nature-ink);
+  font: inherit;
+  font-size: 0.94rem;
+}
+
+.biodiversity-search-box input:focus-visible {
+  outline: 3px solid var(--nature-green);
+  outline-offset: 2px;
+}
+
+.biodiversity-status {
+  margin-top: 1rem;
+  font-size: 0.92rem;
+  color: var(--nature-muted);
+}
+
+.biodiversity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.species-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.species-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #233c2d;
+}
+
+.species-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.species-badges {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  right: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.species-pill {
+  padding: 0.25rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #132a1fd9;
+  color: var(--nature-white);
+  backdrop-filter: blur(6px);
+}
+
+.species-pill-highlight {
+  background: var(--nature-accent);
+  color: #173020;
+}
+
+.species-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.species-card-body h2 {
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--nature-ink);
+  margin: 0;
+}
+
+.species-scientific {
+  margin: 0.25rem 0 0;
+  font-size: 0.93rem;
+  color: var(--nature-green);
+  font-weight: 600;
+}
+
+.species-family {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--nature-muted);
+}
+
+.species-note {
+  margin: 0.65rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--nature-muted);
+}
+
+.species-locations {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--nature-ink);
+}
+
+.species-locations svg {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: var(--nature-green);
+}
+
+.species-footer {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid var(--nature-border);
+  font-size: 0.8rem;
+  color: var(--nature-muted);
+}
+
+.species-gallery-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--nature-panel-muted);
+  border: 1px solid var(--nature-border);
+  color: var(--nature-green);
+  font-weight: 650;
+}
+
+.species-gallery-link:hover {
+  background: #e5f0df;
+}
+
+.biodiversity-empty {
+  margin-top: 1rem;
+  padding: 2rem 1.25rem;
+  border-radius: 22px;
+  text-align: center;
+}
+
+.biodiversity-empty p {
+  margin: 0 0 0.9rem;
+  color: var(--nature-muted);
+}
+
+.biodiversity-credits {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: 22px;
+}
+
+.biodiversity-credits h2 {
+  font-size: 1.18rem;
+  font-weight: 680;
+  margin: 0 0 0.45rem;
+}
+
+.biodiversity-credits p {
+  margin: 0.4rem 0;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--nature-muted);
+}
+
+.biodiversity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  .biodiversity-search {
+    max-width: none;
+    width: 100%;
+  }
+}

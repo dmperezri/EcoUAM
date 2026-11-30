@@ -1,0 +1,195 @@
+.ecotips-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.ecotips-filters button,
+.ecotips-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--nature-border);
+  border-radius: 999px;
+  background: var(--nature-panel-muted);
+  color: var(--nature-green);
+  font-size: 0.92rem;
+  font-weight: 640;
+}
+
+.ecotips-filters button:hover,
+.ecotips-reset:hover {
+  background: #e6f0e2;
+}
+
+.ecotips-filters button[aria-pressed="true"] {
+  background: var(--nature-green);
+  border-color: var(--nature-green);
+  color: #fff;
+}
+
+.ecotips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.ecotip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.2rem 1.25rem;
+  border-radius: 22px;
+}
+
+.ecotip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ecotip-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 13px;
+  background: #eaf3e4;
+  color: var(--nature-green);
+}
+
+.ecotip-tag {
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  background: var(--nature-panel-muted);
+  border: 1px solid var(--nature-border);
+  color: var(--nature-green);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.ecotip-card h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--nature-ink);
+}
+
+.ecotip-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: var(--nature-muted);
+}
+
+.ecotip-place {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--nature-border);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--nature-green);
+}
+
+.ecotips-checklist {
+  margin-top: 1.5rem;
+  padding: clamp(1.15rem, 3vw, 1.6rem);
+  border-radius: 23px;
+}
+
+.ecotips-checklist-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ecotips-checklist-header h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+  font-weight: 670;
+  letter-spacing: -0.03em;
+}
+
+.ecotips-progress {
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  background: #eaf3e4;
+  color: var(--nature-green);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.ecotips-checklist > p {
+  margin: 0.45rem 0 1rem;
+  color: var(--nature-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.ecotips-habit-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: 0.65rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ecotips-habit-button {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--nature-border);
+  border-radius: 15px;
+  background: #f6f9f3;
+  color: var(--nature-ink);
+  text-align: left;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.ecotips-habit-button:hover {
+  background: #ecf4e7;
+}
+
+.ecotips-habit-button[aria-pressed="true"] {
+  background: #e6f2df;
+  border-color: #9dc096;
+  font-weight: 640;
+}
+
+.ecotips-check-box {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 7px;
+  border: 2px solid var(--nature-green);
+  color: transparent;
+  background: #fff;
+}
+
+.ecotips-habit-button[aria-pressed="true"] .ecotips-check-box {
+  background: var(--nature-green);
+  color: #fff;
+}
+
+.ecotips-checklist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}

@@ -2,11 +2,12 @@ import { Routes, Route, Link, Navigate } from 'react-router-dom'
 import { Layout } from '../components/Layout'
 import { HomePage } from '../features/home/HomePage'
 import { Arboretum, CampusMap } from '../features/campus/Campus'
-import { PlaceholderPage } from '../features/placeholder/PlaceholderPage'
+import { BiodiversityPage } from '../features/biodiversity/BiodiversityPage'
+import { EcoTipsPage } from '../features/ecotips/EcoTipsPage'
+import { GalleryPage } from '../features/gallery/GalleryPage'
 import { GamesPage } from '../features/games/GamesPage'
 import { WeatherPage } from '../features/weather/WeatherPage'
 import { SourcesPage } from '../features/sources/SourcesPage'
-import { modules } from '../data/modules'
 
 export function App() {
   return (
@@ -15,12 +16,12 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="/mapa" element={<div className="page-container"><CampusMap /></div>} />
         <Route path="/areas-verdes" element={<div className="page-container"><Arboretum /></div>} />
-        {modules.filter((module) => 'pending' in module).map((module) => (
-          <Route path={module.path} key={module.path} element={<PlaceholderPage module={module} />} />
-        ))}
+        <Route path="/biodiversidad" element={<BiodiversityPage />} />
+        <Route path="/clima" element={<WeatherPage />} />
+        <Route path="/ecoconsejos" element={<EcoTipsPage />} />
+        <Route path="/galeria" element={<GalleryPage />} />
         <Route path="/minijuegos" element={<GamesPage />} />
         <Route path="/cuestionario" element={<Navigate to="/minijuegos" replace />} />
-        <Route path="/clima" element={<WeatherPage />} />
         <Route path="/fuentes" element={<SourcesPage />} />
         <Route path="*" element={
           <div className="page-container">
