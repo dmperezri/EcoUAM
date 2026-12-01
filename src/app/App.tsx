@@ -5,6 +5,7 @@ import { Arboretum, CampusMap } from '../features/campus/Campus'
 import { PlaceholderPage } from '../features/placeholder/PlaceholderPage'
 import { GamesPage } from '../features/games/GamesPage'
 import { WeatherPage } from '../features/weather/WeatherPage'
+import { EcotipsPage } from '../features/ecotips/EcotipsPage'
 import { SourcesPage } from '../features/sources/SourcesPage'
 import { modules } from '../data/modules'
 
@@ -21,6 +22,7 @@ export function App() {
         <Route path="/minijuegos" element={<GamesPage />} />
         <Route path="/cuestionario" element={<Navigate to="/minijuegos" replace />} />
         <Route path="/clima" element={<WeatherPage />} />
+        <Route path="/ecoconsejos" element={<EcotipsPage />} />
         <Route path="/fuentes" element={<SourcesPage />} />
         <Route path="*" element={
           <div className="page-container">

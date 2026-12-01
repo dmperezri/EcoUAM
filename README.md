@@ -4,32 +4,33 @@ Proyecto académico independiente para la UAM, Managua, Nicaragua. **Fase 1: bas
 
 ## Ejecutar
 
-Requiere Node.js 22.12+ y pnpm. Versiones fijadas en `pnpm-lock.yaml`.
+Requiere Node.js 22.12 o superior. Si usas la versión oficial de Node.js para Windows, Corepack viene incluido y selecciona la versión de pnpm indicada en `package.json`.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-pnpm test
-pnpm build
-pnpm preview
+Abre PowerShell en la carpeta del proyecto y ejecuta:
+
+```powershell
+corepack pnpm install --frozen-lockfile
+corepack pnpm dev
 ```
 
-En esta computadora también puedes abrir **Iniciar-EcoUAM.cmd** y visitar la dirección local mostrada. Para compilar desde PowerShell: `./scripts/dev.ps1 build`. El ayudante usa pnpm instalado o el incluido junto al Node de Codex. El servidor permanece abierto mientras la terminal siga ejecutándose.
+La primera instalación requiere conexión a Internet. Para las siguientes ejecuciones puedes abrir **Iniciar-EcoUAM.cmd**: el ayudante usa pnpm o Corepack y, si aún faltan las dependencias, las instala antes de iniciar. También puedes ejecutar `corepack pnpm test`, `corepack pnpm build` y `corepack pnpm preview`. El servidor permanece abierto mientras la terminal siga ejecutándose.
 
 ## Alcance de esta entrega
 
 - React + TypeScript + Vite, Tailwind CSS y Lucide React.
 - Navegación responsive con nueve rutas, menú móvil, Escape, foco al navegar y enlace para saltar al contenido.
-- Portada base y páginas de espera; no se han desarrollado los módulos funcionales.
+- Clima en la UAM consulta Open-Meteo para Managua; Ecoconsejos reutiliza esas condiciones actuales para mostrar recomendaciones contextuales. No son mediciones de una estación del campus.
+- Ecoconsejos puede generar sugerencias con Gemini. Configura `VITE_GEMINI_API_KEY` en `.env`; sin clave o ante un error usa recomendaciones locales.
+- Las demás páginas pendientes se indican en la navegación y no simulan funcionalidades ni datos.
 - Fuentes iniciales y avisos sobre datos pendientes.
 - Manifest PWA en español, iconos locales, service worker y aviso de nueva versión.
-- Sin autenticación, base de datos, analítica ni servicios externos de datos.
+- Sin autenticación, base de datos ni analítica.
 
 ## Carpetas
 
 - `src/app`: rutas y pruebas de navegación.
 - `src/components`: estructura compartida, marca y avisos PWA.
-- `src/features`: inicio, fuentes y pantalla compartida para módulos pendientes.
+- `src/features`: inicio, clima, ecoconsejos, fuentes y módulos pendientes.
 - `src/data`: catálogo de módulos y fuentes; sin datos institucionales simulados.
 - `src/styles`: Tailwind, colores y estilos responsive.
 - `src/test`: configuración de pruebas.
@@ -47,7 +48,7 @@ Se genera en producción con `pnpm build`; usa `pnpm preview` para comprobarla e
 
 Repositorio: https://github.com/dmperezri/EcoUAM
 
-Incluye `.gitignore`, lockfile y `vercel.json`. Vercel detectará Vite; salida `dist`, compilación `pnpm build`. Las rutas internas tienen fallback a index.html. No se necesitan variables de entorno. El despliegue público queda para la fase 10.
+Incluye `.gitignore`, lockfile y `vercel.json`. Vercel detectará Vite; salida `dist`, compilación `pnpm build`. Las rutas internas tienen fallback a index.html. La clave Gemini es opcional; al definir `VITE_GEMINI_API_KEY`, Vite la incluye en el bundle público. No uses una clave sensible en el cliente ni la subas al repositorio; para producción, llama a Gemini desde un backend protegido. El despliegue público queda para la fase 10.
 
 ## Fuentes
 

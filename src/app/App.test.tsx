@@ -123,6 +123,7 @@ it('alterna los cuadros de carrera al moverse y recupera la pose fija al parar',
 it('recupera el pronóstico y mantiene disponible el boletín cuando falla la API', async () => {
   const payload = {
     current: { time: '2026-11-24T13:45', temperature_2m: 29, apparent_temperature: 31, relative_humidity_2m: 65, wind_speed_10m: 12 },
+    hourly: { time: ['2026-11-24T13:00', '2026-11-24T14:00'], precipitation_probability: [45, 70] },
     daily: {
       time: ['2026-11-24', '2026-11-25', '2026-11-26'],
       temperature_2m_max: [31, 30, 29],
@@ -140,7 +141,32 @@ it('recupera el pronóstico y mantiene disponible el boletín cuando falla la AP
   await user.click(screen.getByRole('button', { name: 'Reintentar' }))
   expect(await screen.findByRole('heading', { name: 'Pronóstico de tres días' })).toBeVisible()
   expect(screen.getByText('29 °C', { exact: true })).toBeVisible()
+  expect(screen.getByText('Prob. de lluvia')).toBeVisible()
+  expect(screen.getByText('45 %')).toBeVisible()
   expect(screen.getByText(/Prob\. de lluvia 80 %/)).toBeVisible()
+})
+
+it('usa en Ecoconsejos los datos actuales compartidos del clima', async () => {
+  const payload = {
+    current: { time: '2026-11-24T13:45', temperature_2m: 29, apparent_temperature: 31, relative_humidity_2m: 65, wind_speed_10m: 12 },
+    hourly: { time: ['2026-11-24T13:00', '2026-11-24T14:00'], precipitation_probability: [45, 70] },
+    daily: {
+      time: ['2026-11-24', '2026-11-25', '2026-11-26'],
+      temperature_2m_max: [31, 30, 29],
+      temperature_2m_min: [22, 21, 22],
+      precipitation_probability_max: [10, 20, 80],
+    },
+  }
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(payload)))
+  setup('/ecoconsejos')
+  expect(await screen.findByRole('heading', { name: 'Consejo ecológico para el campus' })).toBeVisible()
+  expect(screen.getByText('29 °C')).toBeVisible()
+  expect(screen.getByText('31 °C')).toBeVisible()
+  expect(screen.getByText('65 %')).toBeVisible()
+  expect(screen.getByText('12 km/h')).toBeVisible()
+  expect(screen.getByText('45 %')).toBeVisible()
+  expect(await screen.findByText(/Sombra y áreas verdes del campus|Ahorro de energía en aulas|Hidratación y manejo de residuos|Prevención ante lluvia y zancudos/)).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Otro consejo al azar' })).toBeEnabled()
 })
 
 it('avanza por los cuatro niveles y reinicia la aventura desde la meta final', () => {

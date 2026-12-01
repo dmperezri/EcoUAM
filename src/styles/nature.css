@@ -141,7 +141,7 @@
   font-variant-numeric: tabular-nums; font-size: clamp(3.9rem, 8vw, 7rem);
   font-weight: 460; margin: -.2rem 0 .65rem; letter-spacing: -.084em; line-height: 1;
 }
-.nature-readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; max-width: 590px; }
+.nature-readings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; max-width: 760px; }
 .nature-readings > div { border-radius: 15px; padding: .7rem .78rem; background: #254336ab; border-color: #e4f2d650; }
 .nature-readings dt { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--nature-white); font-size: .82rem; }
 .nature-readings dt svg { color: #d6eaa6; flex: 0 0 auto; }
@@ -160,6 +160,17 @@
 .nature-rain { display: flex; align-items: center; gap: .35rem; margin-top: .35rem; }
 .nature-station h2 { margin: .35rem 0 .2rem; }
 .nature-station-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .9rem; }
+.eco-weather-time { margin-top: .65rem; color: var(--nature-muted); font-size: .91rem; }
+.eco-weather-readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; margin-top: .8rem; }
+.eco-weather-readings > div { padding: .8rem; border: 1px solid var(--nature-border); border-radius: 13px; background: var(--nature-panel-muted); }
+.eco-weather-readings dt { display: flex; align-items: center; gap: 5px; color: var(--nature-muted); font-size: .86rem; }
+.eco-weather-readings dt svg { color: var(--nature-green); flex: 0 0 auto; }
+.eco-weather-readings dd { margin-top: .25rem; font-size: 1.15rem; font-weight: 675; }
+.eco-advice { margin-top: 1.1rem; padding: 1rem; border-inline-start: 3px solid var(--nature-green); background: var(--nature-panel-muted); }
+.eco-advice h3 { display: flex; align-items: center; gap: .45rem; font-weight: 680; }
+.eco-advice-theme { margin-top: .55rem; color: var(--nature-green); font-size: .86rem; font-weight: 650; }
+.eco-advice p { margin-top: .4rem; color: var(--nature-muted); line-height: 1.55; }
+.nature-forecast .nature-source { color: var(--nature-muted); }
 .mobile-dock { display: none; }
 
 @media (max-width: 1000px) {
@@ -211,7 +222,7 @@
 }
 @media (max-width: 525px) {
   .nature-weather-content { padding: 23px 17px; }
-  .nature-readings { gap: 5px; }
+  .nature-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .nature-readings > div { padding: .52rem .38rem; }
   .nature-readings dt { font-size: .75rem; line-height: 1.2; min-height: 2.1em; }
   .nature-readings dd { font-size: 1rem; }
