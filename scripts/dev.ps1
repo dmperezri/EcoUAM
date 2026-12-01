@@ -4,7 +4,21 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 
 $pnpm = Get-Command pnpm.cmd -ErrorAction SilentlyContinue
 if ($pnpm) {
+    if ($Action -eq 'dev' -and -not (Test-Path -LiteralPath (Join-Path $PWD 'node_modules\vite\bin\vite.js'))) {
+        & $pnpm.Source install --frozen-lockfile
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
     & $pnpm.Source $Action
+    exit $LASTEXITCODE
+}
+
+$corepack = Get-Command corepack.cmd -ErrorAction SilentlyContinue
+if ($corepack) {
+    if ($Action -eq 'dev' -and -not (Test-Path -LiteralPath (Join-Path $PWD 'node_modules\vite\bin\vite.js'))) {
+        & $corepack.Source pnpm install --frozen-lockfile
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+    & $corepack.Source pnpm $Action
     exit $LASTEXITCODE
 }
 
