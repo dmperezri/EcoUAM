@@ -1,9 +1,7 @@
-﻿import { useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bird, Check, Droplets, Flower2, Gamepad2, Lightbulb, Recycle, RotateCcw, Trees } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { NaturePhoto } from '../../components/NaturePhoto'
-import { NatureSectionHeader } from '../../components/NatureSectionHeader'
 import './ecotips.css'
 
 type TipCategory = 'Residuos' | 'Agua y energía' | 'Áreas verdes' | 'Fauna silvestre'
@@ -139,11 +137,19 @@ const validHabitIds = new Set<string>(dailyHabits.map((habit) => habit.id))
 
 function loadSavedHabits(): string[] {
   try {
+    const today = new Date().toLocaleDateString('en-CA')
+    const daily = window.localStorage.getItem('ecouam:habitos:v2')
+    if (daily) {
+      const entry = JSON.parse(daily)
+      return entry.day === today && Array.isArray(entry.ids) ? entry.ids.filter((id: string) => validHabitIds.has(id)) : []
+    }
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is string => typeof item === 'string' && validHabitIds.has(item))
+    const ids = parsed.filter((item): item is string => typeof item === 'string' && validHabitIds.has(item))
+    saveHabits(ids)
+    return ids
   } catch {
     return []
   }
@@ -151,19 +157,28 @@ function loadSavedHabits(): string[] {
 
 function saveHabits(ids: string[]): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids))
+    window.localStorage.setItem('ecouam:habitos:v2', JSON.stringify({ day: new Date().toLocaleDateString('en-CA'), ids }))
   } catch {
     // Almacenamiento restringido o modo privado: el estado en memoria sigue operativo.
   }
 }
 
-export function EcoTipsPage() {
+export function HabitosPage() {
   const [selectedCategory, setSelectedCategory] = useState<'Todas' | TipCategory>('Todas')
   const [completed, setCompleted] = useState<string[]>(loadSavedHabits)
 
   const visibleTips = selectedCategory === 'Todas'
     ? tips
     : tips.filter((tip) => tip.category === selectedCategory)
+
+  useEffect(() => {
+    const nextDay = new Date()
+    nextDay.setHours(24, 0, 0, 0)
+    const timer = window.setTimeout(() => setCompleted(loadSavedHabits()), nextDay.getTime() - Date.now())
+    const refresh = () => setCompleted(loadSavedHabits())
+    window.addEventListener('focus', refresh)
+    return () => { window.clearTimeout(timer); window.removeEventListener('focus', refresh) }
+  }, [completed])
 
   function toggleHabit(id: string) {
     const next = completed.includes(id)
@@ -179,14 +194,8 @@ export function EcoTipsPage() {
   }
 
   return (
-    <div className="page-container">
+    <div>
       <section className="campus-section">
-        <NatureSectionHeader
-          title="Ecoconsejos"
-          icon={Lightbulb}
-          description="Pequeñas decisiones cotidianas para cuidar nuestros senderos, reducir residuos y convivir con la biodiversidad de la UAM."
-          artwork={<NaturePhoto photo="sendero" />}
-        />
 
         <div className="ecotips-filters" role="group" aria-label="Filtrar ecoconsejos por tema">
           {categories.map((category) => (
@@ -254,6 +263,7 @@ export function EcoTipsPage() {
             <button type="button" className="ecotips-reset" onClick={resetHabits}>
               <RotateCcw size={16} aria-hidden="true" /> Reiniciar lista
             </button>
+            <Link className="button-secondary" to="/reciclaje">Buscar un residuo</Link>
             <Link className="button-primary" to="/minijuegos">
               <Gamepad2 size={17} aria-hidden="true" /> Practicar en minijuegos
             </Link>

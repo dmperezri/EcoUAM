@@ -1,6 +1,6 @@
+import { AdvicePanel } from '../ecotips/ConsejosClimaPage'
 import { Link } from 'react-router-dom'
 import { CloudSun, Gamepad2, MapPin, Trees } from 'lucide-react'
-import { modules } from '../../data/modules'
 import { NaturePhoto } from '../../components/NaturePhoto'
 
 const features = [
@@ -24,6 +24,8 @@ export function HomePage() {
         <p className="nature-image-credit">Sendero Ecológico · Jennifer Letizia Sequeira Verbis, álbum UAM Verde</p>
       </section>
 
+      <nav className="daily-actions" aria-label="Herramientas cotidianas"><Link to="/reciclaje">Buscar un residuo</Link><Link to="/pasaporte">Mi pasaporte verde</Link><Link to="/biodiversidad">Descubrir especies</Link></nav>
+      <section><h2>Tu campus hoy</h2><AdvicePanel /></section>
       <section aria-labelledby="nature-explore-title" className="nature-explore">
         <h2 id="nature-explore-title">Explora EcoUAM</h2>
         <div className="nature-feature-grid">
@@ -42,12 +44,7 @@ export function HomePage() {
             </Link>
           ))}
         </div>
-        <div className="nature-more nature-glass" aria-label="Más secciones">
-          {modules.filter(({ path }) => path !== '/' && !features.some((feature) => feature.path === path))
-            .map(({ path, label, icon: Icon }) => (
-              <Link key={path} to={path}><Icon size={18} aria-hidden="true" /> {label}</Link>
-            ))}
-        </div>
+
       </section>
     </div>
   )

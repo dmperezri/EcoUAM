@@ -8,8 +8,8 @@ beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockRetur
 afterEach(() => vi.restoreAllMocks())
 const setup = (path = '/') => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 describe('Navegación de EcoUAM', () => {
- it('incluye las nueve secciones y una portada sin datos inventados', () => { setup(); const nav = screen.getByRole('navigation', { name: 'Navegación principal' }); expect(within(nav).getAllByRole('link')).toHaveLength(9); expect(screen.getByRole('heading', {level:1})).toHaveTextContent('Conoce y cuida'); expect(screen.getByRole('link', { name: 'Explorar el campus' })).toBeVisible() })
- it('abre el menú, navega y lo cierra', async () => { const user = userEvent.setup(); setup(); await user.click(screen.getByRole('button', {name:'Abrir menú'})); expect(screen.getByRole('button', {name:'Cerrar menú'})).toHaveAttribute('aria-expanded','true'); await user.click(within(screen.getByRole('navigation')).getByRole('link', {name:'Mapa del campus'})); expect(screen.getByRole('heading', {level:1})).toHaveTextContent('Mapa del campus'); expect(screen.getByRole('button', {name:'Abrir menú'})).toHaveAttribute('aria-expanded','false'); await user.click(within(screen.getByRole('list')).getByRole('button', {name:'Estación meteorológica'})); expect(screen.getByText(/Junto al edificio Copérnico/)).toBeVisible() })
+ it('incluye las doce secciones y una portada sin datos inventados', async () => { setup(); expect(screen.queryByRole('navigation', {name:'Navegación principal'})).toBeNull(); await userEvent.click(screen.getByRole('button', {name:'Abrir menú'})); const nav = screen.getByRole('navigation', { name: 'Navegación principal' }); expect(within(nav).getAllByRole('link')).toHaveLength(12); expect(screen.getByRole('heading', {level:1})).toHaveTextContent('Conoce y cuida'); expect(screen.getByRole('link', { name: 'Explorar el campus' })).toBeVisible() })
+ it('abre el menú, navega y lo cierra', async () => { const user = userEvent.setup(); setup(); await user.click(screen.getByRole('button', {name:'Abrir menú'})); expect(screen.getByRole('button', {name:'Cerrar menú'})).toHaveAttribute('aria-expanded','true'); await user.click(within(screen.getByRole('navigation', {name: 'Navegación principal'})).getByRole('link', {name:'Mapa del campus'})); expect(screen.getByRole('heading', {level:1})).toHaveTextContent('Mapa del campus'); expect(screen.getByRole('button', {name:'Abrir menú'})).toHaveAttribute('aria-expanded','false'); await user.click(within(screen.getByRole('list')).getByRole('button', {name:'Estación meteorológica'})); expect(screen.getByText(/Junto al edificio Copérnico/)).toBeVisible() })
  it('cierra el menú con Escape y devuelve el foco', async () => { const user=userEvent.setup();setup();await user.click(screen.getByRole('button',{name:'Abrir menú'}));await user.keyboard('{Escape}');expect(screen.getByRole('button',{name:'Abrir menú'})).toHaveFocus() })
  it('filtra especies en Biodiversidad, maneja búsquedas vacías y enlaza a la ficha en Galería', async () => {
   const user = userEvent.setup()
@@ -32,6 +32,7 @@ describe('Navegación de EcoUAM', () => {
   const user = userEvent.setup()
   setup('/ecoconsejos')
   expect(screen.getByRole('heading', { level: 1, name: 'Ecoconsejos' })).toBeVisible()
+  await user.click(screen.getByText('Mis hábitos y guía por temas'))
   await user.click(screen.getByRole('button', { name: 'Fauna silvestre' }))
   expect(screen.getByRole('heading', { name: 'No des comida procesada a la fauna' })).toBeVisible()
   expect(screen.getByText('0/6 hábitos marcados')).toBeVisible()
@@ -202,14 +203,15 @@ it('usa en Ecoconsejos los datos actuales compartidos del clima', async () => {
   }
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(payload)))
   setup('/ecoconsejos')
+  await userEvent.click(screen.getByText('Consejos según el clima'))
   expect(await screen.findByRole('heading', { name: 'Consejo ecológico para el campus' })).toBeVisible()
-  expect(screen.getByText('29 °C')).toBeVisible()
+  expect(await screen.findByText('29 °C')).toBeVisible()
   expect(screen.getByText('31 °C')).toBeVisible()
   expect(screen.getByText('65 %')).toBeVisible()
   expect(screen.getByText('12 km/h')).toBeVisible()
   expect(screen.getByText('45 %')).toBeVisible()
   expect(await screen.findByText(/Sombra y áreas verdes del campus|Ahorro de energía en aulas|Hidratación y manejo de residuos|Prevención ante lluvia y zancudos/)).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Otro consejo al azar' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Otro consejo' })).toBeEnabled()
 })
 
 it('avanza por los cuatro niveles y reinicia la aventura desde la meta final', () => {
@@ -267,4 +269,80 @@ it('agarra la liana desde tierra y permite cruzar con solo una pulsación de la 
     levels[0].vine = original
     vi.unstubAllGlobals()
   }
+})
+
+it('busca residuos y muestra la ausencia de estaciones verificadas', async () => {
+  const user = userEvent.setup()
+  setup('/reciclaje')
+  const search = await screen.findByRole('searchbox')
+  await user.type(search, 'bateria')
+  expect(screen.getByRole('heading', { name: 'Pilas' })).toBeVisible()
+  await user.type(search, 'xyz')
+  expect(screen.getByText(/Sin resultados. Prueba/)).toBeVisible()
+  expect(screen.getByText(/pendiente de verificación institucional/)).toBeVisible()
+})
+it('conserva un reto declarado al volver al pasaporte', async () => {
+  const user = userEvent.setup()
+  const view = setup('/pasaporte')
+  await user.click((await screen.findAllByRole('button', { name: 'Marcar como realizado' }))[0])
+  view.unmount()
+  setup('/pasaporte')
+  expect(await screen.findByText(/1 de 7 retos/)).toBeVisible()
+})
+it('consulta la comunidad y sus fuentes', async () => {
+  setup('/comunidad')
+  expect(await screen.findByRole('heading', {name:'Comunidad UAM Verde'})).toBeVisible()
+  expect(screen.getAllByRole('link', {name:'Consultar canal oficial'})).toHaveLength(2)
+})
+it('ofrece consejos locales cuando falla el pronóstico', async () => {
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'))
+  setup('/ecoconsejos')
+  await userEvent.click(screen.getByText('Consejos según el clima'))
+  expect(await screen.findByText(/Pronóstico no disponible/)).toBeVisible()
+  expect(screen.getByRole('button', {name:'Otro consejo'})).toBeEnabled()
+})
+
+it('conserva las marcas antiguas y abre una nueva jornada', async () => {
+  localStorage.setItem('ecouam:habitos:v1', JSON.stringify(['termo']))
+  const view = setup('/ecoconsejos')
+  const migrated = JSON.parse(localStorage.getItem('ecouam:habitos:v2')!)
+  expect(migrated.ids).toEqual(['termo'])
+  expect(migrated.day).toBe(new Date().toLocaleDateString('en-CA'))
+  view.unmount()
+  localStorage.setItem('ecouam:habitos:v2', JSON.stringify({...migrated, day:'2000-01-01'}))
+  setup('/ecoconsejos')
+  await userEvent.click(screen.getByText('Mis hábitos y guía por temas'))
+  expect(screen.getByText('0/6 hábitos marcados')).toBeVisible()
+})
+
+it('conversa con Jaguarcín y ofrece una respuesta local si falla la API', async () => {
+  const request = vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(new Response(JSON.stringify({reply:'Prueba llevar tu termo.'})))
+    .mockRejectedValueOnce(new Error('Sin conexión'))
+  setup('/ecoconsejos')
+  await userEvent.click(screen.getByRole('button', {name:'¿Cómo separo mis residuos?'}))
+  expect(await screen.findByText('Prueba llevar tu termo.')).toBeVisible()
+  await userEvent.type(screen.getByRole('textbox', {name:'Tu pregunta'}),'¿Y para ahorrar datos?{Enter}')
+  expect(await screen.findByText(/Desactiva la reproducción automática/)).toBeVisible()
+  expect(request.mock.calls[1][1]?.body).toContain('Prueba llevar tu termo.')
+})
+
+it('recuerda varios turnos al volver y permite borrar la conversación', async () => {
+  sessionStorage.clear()
+  const user = userEvent.setup()
+  const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+    new Response(JSON.stringify({reply:'Respuesta de prueba'})))
+  const view = setup('/ecoconsejos')
+  for (const question of ['Primera pregunta','Segunda pregunta']) {
+    await user.type(screen.getByRole('textbox', {name:'Tu pregunta'}), question+'{Enter}')
+    await screen.findByRole('button', {name:'Borrar conversación'})
+  }
+  view.unmount()
+  setup('/ecoconsejos')
+  expect(screen.getByText('Primera pregunta')).toBeVisible()
+  await user.type(screen.getByRole('textbox', {name:'Tu pregunta'}), '¿Y la primera?{Enter}')
+  const body = JSON.parse(String(request.mock.calls.at(-1)?.[1]?.body))
+  expect(body.history.map((turn: {question:string}) => turn.question)).toEqual(['Primera pregunta','Segunda pregunta'])
+  await user.click(screen.getByRole('button', {name:'Borrar conversación'}))
+  expect(sessionStorage.getItem('ecouam:chat:v1')).toBe('[]')
 })

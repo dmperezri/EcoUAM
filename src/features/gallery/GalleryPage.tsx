@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { campusSpecies } from '../../data/album'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Award, ChevronLeft, ChevronRight, ExternalLink, Flower2, Images, MapPin, Sparkles, X } from 'lucide-react'
 import { NaturePhoto } from '../../components/NaturePhoto'
@@ -265,6 +266,8 @@ export function GalleryPage() {
                     </button>
                   </div>
 
+                  {campusSpecies.filter(species => species.photoId === activePhoto.id).map(species =>
+                    <Link key={species.id} to={'/biodiversidad?buscar='+encodeURIComponent(species.scientificName)}>{species.commonName}</Link>)}
                   <a
                     className="button-secondary"
                     href={albumPageUrl(activePhoto.page)}

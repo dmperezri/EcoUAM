@@ -1,13 +1,14 @@
-# Verificación de la fase 1
+# Verificación del 1 de diciembre de 2026
 
-Revisión: 24 de noviembre de 2026.
+Base a95a50e, rama feature/dannia-mejoras. Windows, Node 26.14.0 y pnpm 11.25.0.
 
-- 12 pruebas automatizadas correctas: nueve enlaces, rutas de módulos pendientes, navegación, cierre del menú al navegar, Escape y retorno del foco, fuentes y ruta inexistente.
-- Compilación TypeScript y Vite correcta.
-- Manifest en español, iconos PNG y service worker generados correctamente.
-- Revisión visual en navegador: laptop 1366 × 900, tablet 820 × 1180 y móvil 390 × 844.
-- Sin desbordamiento horizontal en esos tres tamaños.
-- Menú móvil y navegación al mapa comprobados en navegador; el mapa muestra su estado pendiente.
-- Sin errores de consola observados durante esta revisión.
+- Instalación con lockfile congelado correcta.
+- Vitest ejecutó 28 pruebas en dos archivos. Pasaron las 28 sin configurar NODE_OPTIONS. Node emite un aviso experimental sobre su almacenamiento nativo.
+- TypeScript y Vite compilaron. JavaScript principal de 368,94 kB (119,82 kB gzip). Workbox generó 14 entradas de precaché y 425,03 KiB frente a 10.716,23 KiB anteriores.
+- pnpm audit --prod devolvió cero vulnerabilidades conocidas.
+- La búsqueda de identificadores de Gemini y patrones de claves Google y PEM en fuente cliente y build terminó sin coincidencias.
+- Edge emulado abrió doce rutas en 360, 390, 768, 1024 y 1440 px. Las 60 combinaciones mostraron su encabezado principal sin desbordamiento horizontal del documento.
+- Con el service worker activo y la red deshabilitada, funcionaron el cambio de ecoconsejo y la búsqueda de cartón en Reciclaje.
+- Las pruebas de interfaz cubren navegación por teclado, filtros, persistencia y migración de hábitos, recuperación del pronóstico y minijuegos.
 
-Límites: se probaron tamaños de pantalla en un navegador de escritorio, no dispositivos físicos. La instalación PWA, el uso sin conexión completo y la actualización entre versiones se validarán en las fases 8 y 9. Vercel todavía no se ha desplegado.
+Quedan pendientes la instalación en dispositivos físicos, la actualización entre dos versiones desplegadas y una revisión con lector de pantalla.

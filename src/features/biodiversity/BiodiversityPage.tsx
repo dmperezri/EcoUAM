@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Bird, ExternalLink, Flower2, Images, Leaf, MapPin, Search, Trees } from 'lucide-react'
 import { NaturePhoto } from '../../components/NaturePhoto'
 import { NatureSectionHeader } from '../../components/NatureSectionHeader'
@@ -18,7 +18,8 @@ function normalize(text: string): string {
 
 export function BiodiversityPage() {
   const [filter, setFilter] = useState<Filter>('Todas')
-  const [query, setQuery] = useState('')
+  const [params] = useSearchParams()
+  const [query, setQuery] = useState(params.get('buscar') ?? '')
 
   const trimmed = normalize(query.trim())
   const visible = campusSpecies.filter((species) => {

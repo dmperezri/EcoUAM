@@ -28,7 +28,7 @@ export type Forecast = { current: CurrentWeather; daily: ForecastResponse['daily
 type ForecastState =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; data: Forecast }
+  | { status: 'ready'; savedAt: number | null; data: Forecast }
 
 const localTimeFormat = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
 const localDateFormat = /^\d{4}-\d{2}-\d{2}$/
@@ -60,6 +60,14 @@ function precipitationAtCurrentTime(hourly: ForecastResponse['hourly'], currentT
   return index < 0 ? null : hourly.precipitation_probability[index]
 }
 
+const storageKey = 'ecouam:pronostico:v1'
+function savedForecast(): { saved: number; payload: ForecastResponse } | null {
+  try {
+    const item = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
+    return item && Number.isFinite(item.saved) && isForecastResponse(item.payload) ? item : null
+  } catch { return null }
+}
+
 export function useClimaUAM() {
   const [forecast, setForecast] = useState<ForecastState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -74,13 +82,23 @@ export function useClimaUAM() {
 
     async function load() {
       try {
-        const response = await fetch(forecastUrl, { signal: request.signal })
-        if (!response.ok) throw new Error('Pronóstico no disponible')
-        const data: unknown = await response.json()
+        const cached = savedForecast()
+        const fresh = cached && Date.now() >= cached.saved && Date.now() - cached.saved < 600000
+        let data: unknown
+        if (fresh && !attempt) data = cached.payload
+        else {
+          const response = await fetch(forecastUrl, { signal: request.signal })
+          if (!response.ok) throw new Error('Pronóstico no disponible')
+          data = await response.json()
+          if (isForecastResponse(data)) {
+            try { localStorage.setItem(storageKey, JSON.stringify({saved: Date.now(), payload: data})) } catch { /* Puede usarse en memoria. */ }
+          }
+        }
         if (!isForecastResponse(data)) throw new Error('Respuesta incompleta')
         if (active && !request.signal.aborted) {
           setForecast({
             status: 'ready',
+            savedAt: fresh && !attempt ? cached.saved : null,
             data: {
               current: {
                 ...data.current,

@@ -1,61 +1,42 @@
 # EcoUAM — Conoce y cuida nuestros espacios verdes
 
-Proyecto académico independiente para la UAM, Managua, Nicaragua. **Fase 1: base del proyecto.** No es una aplicación oficial de la universidad.
+PWA educativa independiente para la comunidad de la Universidad Americana en Managua. Integra exploración del campus, biodiversidad, galería fotográfica, clima, ecoconsejos, reciclaje, pasaporte personal, tres minijuegos y canales institucionales.
 
-## Ejecutar
+## Desarrollo local
 
-Requiere Node.js 22.12 o superior. Si usas la versión oficial de Node.js para Windows, Corepack viene incluido y selecciona la versión de pnpm indicada en `package.json`.
+Validado en Windows con Node 26.14.0 y pnpm 11.25.0. Desde la raíz del repositorio:
 
-Abre PowerShell en la carpeta del proyecto y ejecuta:
-
-```powershell
-corepack pnpm install --frozen-lockfile
-corepack pnpm dev
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm test
+pnpm build
+pnpm preview
 ```
 
-La primera instalación requiere conexión a Internet. Para las siguientes ejecuciones puedes abrir **Iniciar-EcoUAM.cmd**: el ayudante usa pnpm o Corepack y, si aún faltan las dependencias, las instala antes de iniciar. También puedes ejecutar `corepack pnpm test`, `corepack pnpm build` y `corepack pnpm preview`. El servidor permanece abierto mientras la terminal siga ejecutándose.
+## Arquitectura y mantenimiento
 
-## Alcance de esta entrega
+React, TypeScript, React Router, Vite, Tailwind CSS, Lucide y Vite PWA. El enrutador está en `src/app/App.tsx`, la navegación en `src/components/Layout.tsx` y el catálogo en `src/data/modules.ts`. Las funcionalidades residen en `src/features`.
 
-- React + TypeScript + Vite, Tailwind CSS y Lucide React.
-- Navegación responsive con nueve rutas, menú móvil, Escape, foco al navegar y enlace para saltar al contenido.
-- Clima en la UAM consulta Open-Meteo para Managua; Ecoconsejos reutiliza esas condiciones actuales para mostrar recomendaciones contextuales. No son mediciones de una estación del campus.
-- Ecoconsejos puede generar sugerencias con Gemini. Configura `VITE_GEMINI_API_KEY` en `.env`; sin clave o ante un error usa recomendaciones locales.
-- Las demás páginas pendientes se indican en la navegación y no simulan funcionalidades ni datos.
-- Fuentes iniciales y avisos sobre datos pendientes.
-- Manifest PWA en español, iconos locales, service worker y aviso de nueva versión.
-- Sin autenticación, base de datos ni analítica.
+- **Espacios y especies.** Actualiza `src/data/greenAreas.ts` y `src/data/album.ts` con registro documental, autoría, página del álbum y fecha o carácter histórico. Comprueba los enlaces entre catálogo, mapa y galería.
+- **Estaciones.** Añade registros confirmados a `src/data/stations.ts` con ubicación, materiales aceptados, fecha y fuente. El buscador de residuos brinda orientación educativa general.
+- **Clima.** El hook compartido consulta Open-Meteo para Managua y reutiliza una consulta válida durante diez minutos. El boletín universitario contiene las mediciones institucionales.
+- **Progreso.** Pasaporte y hábitos usan almacenamiento local versionado. Al abrir Hábitos se trasladan las marcas antiguas a la jornada de migración. La aplicación carece de información sobre la fecha original.
+- **PWA.** El service worker precarga la interfaz y conserva imágenes locales bajo demanda. Los enlaces externos requieren red. Para publicar en Vercel utiliza el preset Vite, `pnpm build` y la carpeta `dist`. Las reescrituras de `vercel.json` permiten abrir rutas internas directamente.
+- **Revisión.** Antes de integrar cambios, ejecuta la suite, compilación y auditoría de dependencias. Revisa las doce rutas en dispositivos estrechos y amplios.
 
-## Carpetas
+## Fuentes y créditos
 
-- `src/app`: rutas y pruebas de navegación.
-- `src/components`: estructura compartida, marca y avisos PWA.
-- `src/features`: inicio, clima, ecoconsejos, fuentes y módulos pendientes.
-- `src/data`: catálogo de módulos y fuentes; sin datos institucionales simulados.
-- `src/styles`: Tailwind, colores y estilos responsive.
-- `src/test`: configuración de pruebas.
-- `public`: iconos y favicon.
-- `scripts`: ayudante local de ejecución.
-- `docs`: alcance y verificación por fases.
-
-Los módulos reales se incorporarán como carpetas independientes dentro de `src/features`, cuando comience su fase. No se añaden carpetas vacías ni implementaciones ficticias.
-
-## PWA inicial
-
-Se genera en producción con `pnpm build`; usa `pnpm preview` para comprobarla en localhost. Cachea la interfaz local y permite resolver las rutas a index.html. No se cachean fuentes institucionales ni mediciones remotas. La estrategia completa de uso sin conexión, instalación y pruebas en dispositivos corresponde a la fase 8. No se promete disponibilidad de contenido aún no desarrollado. En producción necesita HTTPS.
-
-## GitHub y Vercel
-
-Repositorio: https://github.com/dmperezri/EcoUAM
-
-Incluye `.gitignore`, lockfile y `vercel.json`. Vercel detectará Vite; salida `dist`, compilación `pnpm build`. Las rutas internas tienen fallback a index.html. La clave Gemini es opcional; al definir `VITE_GEMINI_API_KEY`, Vite la incluye en el bundle público. No uses una clave sensible en el cliente ni la subas al repositorio; para producción, llama a Gemini desde un backend protegido. El despliegue público queda para la fase 10.
-
-## Fuentes
+Consulta las autorías en cada ficha y en la galería. El catálogo usa el álbum ambiental y conserva la distinción entre registros históricos y actuales. La iconografía de interfaz procede de Lucide (ISC).
 
 - https://www.uam.edu.ni/uam-verde-principal/
 - https://www.uam.edu.ni/boletin-meteorologico-uam/
 - https://online.fliphtml5.com/ffseqs/wznf/#p=1
 
-Las dos páginas UAM se consultaron el 24/11/2026. El contenido de FlipHTML5 queda pendiente de revisión. No se reproducen fotografías, datos meteorológicos, especies, mapas ni logotipos oficiales. Los iconos vegetales son ilustrativos y los de interfaz proceden de Lucide (ISC).
+## Chat de Jaguarcín
 
-Referencias técnicas: [Vite](https://vite.dev/guide/), [Tailwind con Vite](https://tailwindcss.com/docs/installation/using-vite), [Vite PWA](https://vite-pwa-org.netlify.app/guide/).
+La ruta `/ecoconsejos` permite enviar una pregunta breve o elegir un tema. El navegador consulta `POST /api/jaguarcin`. El servidor envía la pregunta y hasta ocho intercambios anteriores a Groq. La pestaña conserva los últimos doce intercambios al navegar o recargar. «Borrar conversación» reinicia el historial. Jaguarcín recibe las fichas del álbum como referencia para preguntas sobre especies.
+
+Para activar la respuesta de IA, define `GROQ_API_KEY` y, opcionalmente, `GROQ_MODEL` en `.env.local` para pnpm dev o en las variables de entorno de Vercel. Reinicia el servidor tras configurarlas. Usa variables privadas de servidor. El servicio limita la longitud, el tiempo de espera y las peticiones por IP e instancia. Configura también las cuotas del proyecto en el proveedor antes de publicarlo.
+
+Si falta configuración, falla la red o se agota el tiempo, Jaguarcín responde con la guía local. La vista previa estática usa esa guía. La prueba del chat simula el proveedor y comprueba también el respaldo local.

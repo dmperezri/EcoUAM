@@ -1,3 +1,4 @@
+import { recordChallenge } from '../passport/progress'
 import { NatureSectionHeader } from '../../components/NatureSectionHeader'
 import { useState } from 'react'
 import { Gamepad2, Leaf, RotateCcw, Trash2 } from 'lucide-react'
@@ -69,6 +70,9 @@ function WasteGame() {
     if (!item) return
     const correct = id === item.bin
     const finished = correct && round === waste.length - 1
+    if (finished) {
+      try { recordChallenge('clasificar') } catch { /* El juego continúa con almacenamiento restringido. */ }
+    }
     if (correct) setRound(round + 1)
     setFeedback({
       message: finished ? '¡Misión cumplida! Clasificaste los seis residuos.' :

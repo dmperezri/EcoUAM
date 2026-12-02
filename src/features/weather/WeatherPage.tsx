@@ -30,7 +30,8 @@ export function WeatherPage() {
             </div>
           )}
           {forecast.status === 'ready' && <CurrentConditions data={forecast.data.current} />}
-          <p className="nature-source"><a href="https://open-meteo.com/">Estimaciones meteorológicas de Open-Meteo</a></p>
+          {forecast.status === 'ready' && forecast.savedAt && <p>Consulta guardada hace {Math.floor((Date.now() - forecast.savedAt) / 60000)} min.</p>}
+    <p className="nature-source"><a href="https://open-meteo.com/">Estimaciones meteorológicas de Open-Meteo</a> · Se reutiliza la última consulta durante 10 minutos.</p>
         </div>
       </section>
 

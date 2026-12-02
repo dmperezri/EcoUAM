@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { areas } from '../../data/greenAreas'
 import { Map, MapPin, Trees } from 'lucide-react'
 import { NaturePhoto } from '../../components/NaturePhoto'
 import { NatureSectionHeader } from '../../components/NatureSectionHeader'
@@ -12,6 +14,7 @@ const points = [
 ]
 
 export function CampusMap() {
+  const [category, setCategory] = useState('Puntos de interés')
   const [params, setParams] = useSearchParams()
   const selected = points.find((point) => point.id === params.get('punto')) ?? points[0]
 
@@ -26,6 +29,12 @@ export function CampusMap() {
       <NatureSectionHeader title="Mapa del campus" icon={Map}
         description="Selecciona un punto de referencia en el plano o en la lista."
         artwork={<NaturePhoto photo="sendero" />} />
+      <label>Explorar por categoría <select value={category} onChange={event => setCategory(event.target.value)}>
+        {['Puntos de interés','Áreas verdes','Vegetación','Descanso','Sombra','Reciclaje'].map(value => <option key={value}>{value}</option>)}
+      </select></label>
+      {category === 'Reciclaje' ? <p>Ubicaciones pendientes de verificación. <Link to="/reciclaje">Consultar guía de reciclaje</Link></p> :
+        category !== 'Puntos de interés' && <ul>{areas.filter(area => category === 'Descanso' ? area.id === 'jaguar-jungle' : category === 'Sombra' ? ['sendero-ecologico','jaguar-jungle'].includes(area.id) : true).map(area =>
+          <li key={area.id}><Link to={'/areas-verdes#'+area.id}>{area.name}</Link></li>)}</ul>}
       <div className="campus-grid">
         <figure className="map-glass nature-glass">
           <div className="campus-plan">
