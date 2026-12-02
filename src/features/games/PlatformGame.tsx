@@ -22,7 +22,7 @@ const controls = ['ArrowLeft', 'ArrowRight', 'ArrowUp'] as const
 type Control = (typeof controls)[number]
 type Phase = 'ready' | 'playing' | 'won' | 'lost'
 type Ride =
-  | { kind: 'dolphin'; offset: number; jumpSpeed: number; water: NonNullable<Level['water']> }
+  | { kind: 'crossing'; offset: number; jumpSpeed: number; water: NonNullable<Level['water']> }
   | { kind: 'vine'; elapsed: number; vine: NonNullable<Level['vine']>;
       exit?: { x: number; y: number; elapsed: number } }
 
@@ -64,6 +64,38 @@ function drawDolphin(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.fillRect(0, 13, 25, 4)
   ctx.fillStyle = '#143a4c'
   ctx.fillRect(23, 0, 4, 4)
+  ctx.restore()
+}
+
+const companions = {
+  dolphin: { name: 'Delfín', hint: '↑ salta, ← frena y → acelera.' },
+  bird: { name: 'Pájaro', hint: 'Pulsa ↑ varias veces para ganar altura. Suelta para planear.' },
+  hippo: { name: 'Hipopótamo', hint: '↑ da un gran salto. Usa ← y → para ajustar dónde caes.' },
+  boar: { name: 'Jabalí', hint: 'Mantén → para embestir en la pasarela o pulsa ↑ para saltar.' },
+}
+
+const animalPixels = {
+  bird: ['..............aaa...', '.............aabaa..', '...aaaa.....aaaaacc.', '....aaaaaaaaaaaa....', '.....aaaaaaaaaa.....', '..aaaaaaaaaaaa......', 'aaa.....cccc........'],
+  hippo: ['...........aa..aa...', '..aaaaaaaaaaaaaaa...', '.aaaaaaaaaaaabaaaaa.', 'aaaaaaaaaaaaaaaaaaba', 'aaaaaaaaaaaccccccccc', '.aaaaaaaaaaaaaaa....', '..aaa.....aaa.......'],
+  boar: ['.....aa.a....aa.....', '...aaaaaaaaaaaa.....', '..aaaaaaaaaaaaaaa...', 'aaaaaaaaaaaaabaaaaa.', '.aaaaaaaaaaaaaacacca', '..aaaaaaaaaaaaa.cc..', '...aaa.....aaa......'],
+}
+
+function drawCompanion(ctx: CanvasRenderingContext2D, kind: Level['companion'], x: number, y: number, age: number) {
+  if (kind === 'dolphin') return drawDolphin(ctx, x, y)
+  const palette = { a: kind === 'hippo' ? '#786d89' : kind === 'boar' ? '#78462f' : '#268779',
+    b: '#172a28', c: kind === 'hippo' ? '#d5a6ba' : kind === 'boar' ? '#fff0c6' : '#ffc455' }
+  ctx.save()
+  ctx.translate(Math.round(x) - 40, Math.round(y) - 8)
+  animalPixels[kind].forEach((row, iy) => Array.from(row).forEach((pixel, ix) => {
+    if (pixel !== 'a' && pixel !== 'b' && pixel !== 'c') return
+    ctx.fillStyle = palette[pixel]
+    ctx.fillRect(ix * 4, iy * 4, 4, 4)
+  }))
+  if (kind === 'bird') {
+    ctx.fillStyle = '#175c57'
+    const lift = Math.round(Math.sin(age * 12) * 12)
+    for (let i = 0; i < 6; i++) ctx.fillRect(30 - i * 4, 10 + lift * i / 5, 8, 7)
+  }
   ctx.restore()
 }
 
@@ -197,6 +229,12 @@ function draw(
       ctx.fillRect(x, water.surface + 4 + wave, 12, 2)
       ctx.fillRect(x + 5, water.surface + 23 + wave * 2, 8, 2)
     }
+    if (level.companion === 'boar') {
+      ctx.fillStyle = '#855a37'
+      ctx.fillRect(water.start, water.surface, water.end - water.start, 10)
+      ctx.fillStyle = '#dfb77f'
+      for (let x = water.start; x < water.end; x += 22) ctx.fillRect(x, water.surface, 20, 5)
+    }
     for (const x of water.hazards) {
       const y = water.surface - 17
       ctx.fillStyle = '#823e3a'
@@ -208,9 +246,9 @@ function draw(
       ctx.fillStyle = '#e2e9e4'
       ctx.fillRect(x + 12, y + 6, 7, 7)
     }
-    if (ride?.kind === 'dolphin') {
+    if (ride?.kind === 'crossing') {
       const x = Math.round(player.x)
-      drawDolphin(ctx, player.x + PLAYER.width / 2, player.y + PLAYER.height + 7)
+      drawCompanion(ctx, level.companion, player.x + PLAYER.width / 2, player.y + PLAYER.height + 7, age)
       if (ride.offset > -4) {
         ctx.fillStyle = '#e1f9ff'
         for (let i = 0; i < 6; i++) {
@@ -218,11 +256,11 @@ function draw(
         }
       }
     } else {
-      drawDolphin(ctx, water.start + 47, water.surface + 5 + Math.sin(age * 3) * 3)
+      drawCompanion(ctx, level.companion, water.start + 47, water.surface + 5 + Math.sin(age * 3) * 3, age)
     }
   }
   drawTerrain(ctx, level, camera)
-  if (water) drawTrailSign(ctx, water.start - 111, 'Delfín →')
+  if (water) drawTrailSign(ctx, water.start - 111, companions[level.companion].name + ' →')
   if (vine) {
     const swing = ride?.kind === 'vine' ? ride : null
     const tip = vineTip(vine, swing?.elapsed ?? 0)
@@ -465,18 +503,25 @@ export function PlatformGame() {
       })
     }
 
-    function rideDolphin(active: Extract<Ride, { kind: 'dolphin' }>, level: Level, direction: number, jump: boolean, dt: number) {
+    function rideCompanion(active: Extract<Ride, { kind: 'crossing' }>, level: Level, direction: number, jump: boolean, dt: number) {
       const { water } = active
       const p = player.current
-      if (jump && active.offset === 0) active.jumpSpeed = -345
-      active.jumpSpeed += 1050 * dt
+      const flying = level.companion === 'bird'
+      if (jump && (active.offset === 0 || flying)) {
+        active.jumpSpeed = flying ? -205 : level.companion === 'hippo' ? -425 : -345
+      }
+      active.jumpSpeed += (flying ? 390 : 1050) * dt
       active.offset = Math.min(0, active.offset + active.jumpSpeed * dt)
+      if (active.offset < -155) {
+        active.offset = -155
+        active.jumpSpeed = 0
+      }
       if (active.offset === 0) active.jumpSpeed = 0
       p.x += (direction > 0 ? WATER_FAST : direction < 0 ? WATER_SLOW : WATER_CRUISE) * dt
       p.y = water.surface - PLAYER.height + 2 + active.offset
       const blocked = active.offset > -26 &&
         water.hazards.some((x) => p.x + PLAYER.width - 4 > x - 10 && p.x + 4 < x + 16)
-      if (blocked) {
+      if (blocked && !(level.companion === 'boar' && direction > 0)) {
         loseLife('water')
         return
       }
@@ -485,7 +530,7 @@ export function PlatformGame() {
         ride.current = null
         player.current = runner(water.end + 24)
         checkpoint.current = Math.max(checkpoint.current, water.end + 24)
-        setMessage('¡Cruzaste el agua! Sigue el sendero.')
+        setMessage('¡Cruce completado! Sigue el sendero.')
       }
     }
 
@@ -534,8 +579,8 @@ export function PlatformGame() {
 
       const currentRide = ride.current
       if (currentRide) {
-        if (currentRide.kind === 'dolphin') {
-          rideDolphin(currentRide, level, direction, wantsJump, dt)
+        if (currentRide.kind === 'crossing') {
+          rideCompanion(currentRide, level, direction, wantsJump, dt)
         } else {
           swingVine(currentRide, level, wantsJump, dt)
         }
@@ -591,9 +636,9 @@ export function PlatformGame() {
         }
       }
       if (water && centerX > water.start && centerX < water.end && p.y + PLAYER.height >= water.surface && p.vy > 0) {
-        ride.current = { kind: 'dolphin', offset: 0, jumpSpeed: 0, water }
+        ride.current = { kind: 'crossing', offset: 0, jumpSpeed: level.companion === 'bird' ? -205 : 0, water }
         p.direction = 1
-        setMessage('¡Al agua con el delfín! ↑ salta la basura, ← frena y → acelera.')
+        setMessage(companions[level.companion].name + ' · ' + companions[level.companion].hint)
         return
       }
 

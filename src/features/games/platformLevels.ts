@@ -18,6 +18,7 @@ type Theme = {
   landmark: 'canopy' | 'wetland' | 'tower' | 'grove'
 }
 export type Level = {
+  companion: 'dolphin' | 'hippo' | 'bird' | 'boar'
   name: string
   time: string
   intro: string
@@ -44,7 +45,7 @@ const vine = (x: number) => ({ x, y: 110, length: 150, entry: 0, landing: 0 })
 
 const layouts: Level[] = [
   {
-    name: 'Sendero del Chilamate', time: 'Día',
+    companion: 'dolphin', name: 'Sendero del Chilamate', time: 'Día',
     intro: 'Recoge semillas y fruta mágica. Si caes al agua, el delfín te ayuda a cruzar.',
     width: 2480, finish: 2370,
     ledges: [
@@ -65,8 +66,8 @@ const layouts: Level[] = [
     },
   },
   {
-    name: 'Humedal dorado', time: 'Atardecer',
-    intro: 'Monta al delfín para recorrer el humedal y salta sobre la basura que encuentres en el agua.',
+    companion: 'hippo', name: 'Humedal dorado', time: 'Atardecer',
+    intro: 'El hipopótamo te lleva por el humedal. Pulsa ↑ para dar grandes saltos sobre la basura.',
     width: 2940, finish: 2830,
     ledges: [
       ...land([0, 372], [474, 904], [1040, 1450], [1560, 1976], [2088, 2485], [2590, 2940]),
@@ -86,8 +87,8 @@ const layouts: Level[] = [
     },
   },
   {
-    name: 'Torres del vivero', time: 'Noche',
-    intro: 'Sigue las luces entre las torres y calcula el salto cuando se acerquen los bidones.',
+    companion: 'bird', name: 'Torres del vivero', time: 'Noche',
+    intro: 'Un pájaro te lleva entre las torres. Pulsa ↑ en el aire para volver a batir las alas.',
     width: 3420, finish: 3310,
     ledges: [
       ...land([0, 415], [521, 935], [1048, 1490], [1610, 2030], [2140, 2560], [2672, 3020], [3130, 3420]),
@@ -110,8 +111,8 @@ const layouts: Level[] = [
     },
   },
   {
-    name: 'Corredor de semillas', time: 'Amanecer',
-    intro: 'Combina lo que aprendiste: atraviesa el agua, toma la liana y esquiva los bidones hasta la meta final.',
+    companion: 'boar', name: 'Corredor de semillas', time: 'Amanecer',
+    intro: 'Cruza la pasarela con el jabalí. Mantén → para embestir los obstáculos o pulsa ↑ para saltarlos.',
     width: 3990, finish: 3880,
     ledges: [
       ...land([0, 408], [520, 948], [1071, 1522], [1642, 2075], [2193, 2610], [2730, 3170], [3284, 3655], [3770, 3990]),
