@@ -64,6 +64,5 @@ export function JaguarChat() {
       <button disabled={!!pending || !draft.trim()} aria-label="Enviar pregunta"><Send size={20}/></button>
     </form>
     {turns.length > 0 && <button type="button" disabled={!!pending} onClick={() => setTurns([])}>Borrar conversación</button>}
-    <small>Las preguntas se procesan con Groq cuando está disponible. Evita incluir datos personales.</small>
-  </section>
+    </section>
 }
