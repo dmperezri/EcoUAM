@@ -24,6 +24,7 @@ export function HomePage() {
         <p className="nature-image-credit">Sendero Ecológico · Jennifer Letizia Sequeira Verbis, álbum UAM Verde</p>
       </section>
 
+      <br />
       <nav className="daily-actions" aria-label="Herramientas cotidianas"><Link to="/reciclaje">Buscar un residuo</Link><Link to="/pasaporte">Mi pasaporte verde</Link><Link to="/biodiversidad">Descubrir especies</Link></nav>
       <section><h2>Tu campus hoy</h2><AdvicePanel /></section>
       <section aria-labelledby="nature-explore-title" className="nature-explore">
